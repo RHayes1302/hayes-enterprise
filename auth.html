@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>93Seven account | Hayes Enterprise</title>
+<link rel="stylesheet" href="style.css">
+<style>
+label{display:block;font-weight:600;margin:.9rem 0 .25rem}
+input[type=password],input[type=text]{width:100%;font:inherit;padding:.6rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg)}
+.row{display:flex;align-items:center;gap:.5rem;margin:.6rem 0;font-size:.95rem}
+.go{margin-top:1rem;padding:.6rem 1.2rem;font-size:1rem}
+.go[disabled]{opacity:.6;cursor:default}
+.err{color:#b3261e;font-weight:600;min-height:1.4em}
+@media (prefers-color-scheme:dark){.err{color:#ffb4ab}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="site"><div><strong>Hayes Enterprise</strong>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="privacy.html">Privacy policy</a></nav></div></header>
+<main class="wrap">
+
+  <section id="confirmed" hidden>
+    <h1>Email confirmed</h1>
+    <p>Your 93Seven account is ready. Open the app and sign in with your email and password.</p>
+  </section>
+
+  <section id="reset" hidden>
+    <h1>Choose a new password</h1>
+    <p>Type a new password for your 93Seven account. Use at least 6 characters.</p>
+    <form id="form" novalidate>
+      <label for="pw">New password</label>
+      <input id="pw" type="password" autocomplete="new-password">
+      <label for="pw2">Confirm new password</label>
+      <input id="pw2" type="password" autocomplete="new-password">
+      <div class="row"><input id="show" type="checkbox"><label for="show" style="margin:0;font-weight:400">Show password</label></div>
+      <p id="err" class="err" role="alert"></p>
+      <button id="save" class="go" type="submit">Save new password</button>
+    </form>
+  </section>
+
+  <section id="done" hidden>
+    <h1>Password updated</h1>
+    <p>Open the 93Seven app and sign in with your new password.</p>
+  </section>
+
+  <section id="problem" hidden>
+    <h1>This link has expired</h1>
+    <p>Links in our emails work once and expire after a short time. Open the app and request a new one: tap <strong>Forgot password?</strong> on the sign-in screen, or sign in if you already confirmed your email.</p>
+  </section>
+
+  <section id="plain" hidden>
+    <h1>93Seven account</h1>
+    <p>Open the 93Seven app to sign in. If you came here from an email link and nothing happened, the link may have expired. Request a new one from the app.</p>
+  </section>
+
+</main>
+<footer>Developed by Hayes Enterprise · <a href="privacy.html">Privacy policy</a></footer>
+
+<script>
+(function () {
+  var SUPABASE_URL = "https://puyumqmmkxpiywtdoamc.supabase.co";
+  // Publishable (anon) key. It is public by design and is the same one the app uses.
+  var ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1eXVtcW1ta3hwaXl3dGRvYW1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwNDg3OTksImV4cCI6MjExMDYyNDc5OX0.rfHCARVcBTGwAH5LXkRzvy2s9tjZMFIYBmAJnT7O-e0";
+
+  function show(id) {
+    ["confirmed", "reset", "done", "problem", "plain"].forEach(function (s) {
+      document.getElementById(s).hidden = (s !== id);
+    });
+  }
+
+  // Supabase puts the result in the part of the address after "#".
+  var params = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+  var token = params.get("access_token");
+  var type = params.get("type");
+  var failed = params.get("error") || params.get("error_code");
+
+  // Remove the token from the address bar and history right away.
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+
+  if (failed) show("problem");
+  else if (token && type === "recovery") show("reset");
+  else if (type === "signup" || type === "email_change" || type === "invite") show("confirmed");
+  else if (token) show("confirmed");
+  else show("plain");
+
+  var pw = document.getElementById("pw"), pw2 = document.getElementById("pw2");
+  var err = document.getElementById("err"), save = document.getElementById("save");
+  document.getElementById("show").addEventListener("change", function (e) {
+    var t = e.target.checked ? "text" : "password"; pw.type = t; pw2.type = t;
+  });
+
+  document.getElementById("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    err.textContent = "";
+    if (pw.value.length < 6) { err.textContent = "Password must be at least 6 characters."; return; }
+    if (pw.value !== pw2.value) { err.textContent = "Passwords don't match."; return; }
+    save.disabled = true; save.textContent = "Saving...";
+    fetch(SUPABASE_URL + "/auth/v1/user", {
+      method: "PUT",
+      headers: { "apikey": ANON_KEY, "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pw.value })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, body: b }; });
+    }).then(function (res) {
+      if (res.ok) { token = null; pw.value = ""; pw2.value = ""; show("done"); return; }
+      var m = (res.body && (res.body.msg || res.body.message || res.body.error_description)) || "";
+      if (/same|different/i.test(m)) err.textContent = "Choose a password you haven't used before.";
+      else if (/expired|invalid|jwt/i.test(m)) show("problem");
+      else err.textContent = "Couldn't save your password. Please try again, or request a new link from the app.";
+      save.disabled = false; save.textContent = "Save new password";
+    }).catch(function () {
+      err.textContent = "No connection. Check your internet and try again.";
+      save.disabled = false; save.textContent = "Save new password";
+    });
+  });
+})();
+</script>
+</body>
+</html>
