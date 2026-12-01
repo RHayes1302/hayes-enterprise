@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your 93Seven account | Hayes Enterprise</title>
+<meta name="description" content="How to delete your 93Seven account and data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site"><div><strong>Hayes Enterprise</strong>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="privacy.html">Privacy policy</a><a href="delete.html">Delete your account</a></nav></div></header>
+<main class="wrap">
+  <h1>Delete your 93Seven account</h1>
+  <p class="meta">App: 93Seven · Developed by Hayes Enterprise</p>
+  <p>You can delete your account and the personal data tied to it at any time. There are two ways to do it.</p>
+
+  <h2>Option 1: Delete it in the app</h2>
+  <ol>
+    <li>Open 93Seven and sign in.</li>
+    <li>Go to the <strong>Profile</strong> tab.</li>
+    <li>Tap <strong>Delete my account</strong>.</li>
+    <li>Type <strong>DELETE</strong> to confirm, then tap the delete button.</li>
+  </ol>
+  <p>Your login and cloud data are removed right away, and the app signs you out.</p>
+
+  <h2>Option 2: Ask us by email</h2>
+  <p>Use this if you cannot open the app, for example because you uninstalled it or lost your phone. Send the email from the address you used to create your account, so we can confirm it is yours.</p>
+  <div class="mail">
+    <code id="addr">personaltrainersnearby@gmail.com</code>
+    <button type="button" id="copy">Copy address</button>
+    <span id="copied" role="status" aria-live="polite"></span>
+  </div>
+  <p>Put "Delete my 93Seven account" in the subject line. We will delete the account and reply to confirm, within 30 days.</p>
+
+  <h2>What is deleted and what is kept</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Information</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Email address and password (your login)</td><td>Deleted</td></tr>
+        <tr><td>Profile: weight, height, sex, activity level, goal, diet type, allergies</td><td>Deleted from our servers</td></tr>
+        <tr><td>Meal plans, checked-off meals, weigh-ins and waist measurements</td><td>Deleted from our servers</td></tr>
+        <tr><td>Data stored only on your phone</td><td>Cleared by the app when you delete, or removed when you uninstall</td></tr>
+        <tr><td>Signed medical disclaimer record: name, birth date, typed signature, date, IP address and device details</td><td>Kept as legal evidence of what you agreed to, for 7 years</td></tr>
+        <tr><td>A short note that the account was deleted, and when</td><td>Kept so we can answer questions later</td></tr>
+        <tr><td>Database backups</td><td>May hold deleted data for a short period before they expire</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>More information</h2>
+  <p>See our <a href="privacy.html">privacy policy</a> for how we handle your information. Questions about deletion go to the same email address above.</p>
+</main>
+<footer>&copy; 2026 Hayes Enterprise &middot; 4211 Fossatello Ave N, Las Vegas, NV 89084 &middot; <a href="mailto:personaltrainersnearby@gmail.com">personaltrainersnearby@gmail.com</a></footer>
+<script>
+(function () {
+  var btn = document.getElementById("copy"), out = document.getElementById("copied"), addr = document.getElementById("addr");
+  btn.addEventListener("click", function () {
+    var text = addr.textContent;
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(addr);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      out.textContent = "Selected. Press copy on your device.";
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () { out.textContent = "Copied"; }, fallback);
+    } catch (e) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
